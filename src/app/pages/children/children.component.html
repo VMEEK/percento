@@ -1,0 +1,117 @@
+
+  <!-- Top Summary Header + Reset -->
+<!-- <div class="section-top">
+  <span class="section-title">Children Ministry &bull; Monthly Summary</span>
+  <button type="button" class="reset-link" (click)="resetAll()">Reset</button>
+</div> -->
+<div class="section-top">
+  <span class="section-title">Monthly Summary</span>
+  <button type="button" class="reset-btn" (click)="resetAll()">
+    <ion-icon name="refresh-outline" />
+    <span>Reset</span>
+  </button>
+</div>
+
+<!-- 3 Summary Cards (reads inherited signals from BaseMinistryCalc) -->
+<div class="summary-grid">
+  <div class="stat-card neutral">
+    <span class="stat-label">Total (Sun 1&ndash;{{ sundays().length }})</span>
+    <strong class="stat-value">{{ totalOffering() | number }} Frs</strong>
+  </div>
+
+  <div class="stat-card remit">
+    <span class="stat-label">Remit 65%</span>
+    <strong class="stat-value">
+      {{ showResults() ? (remitCashTotal() | number) + ' Frs' : '—' }}
+    </strong>
+  </div>
+
+  <div class="stat-card local">
+    <span class="stat-label">Local 35%</span>
+    <strong class="stat-value">
+      {{ showResults() ? (localCashTotal() | number) + ' Frs' : '—' }}
+    </strong>
+  </div>
+</div>
+
+<!-- Vertical Sunday Offerings Inputs -->
+<div class="section-top">
+  <span class="section-title">Enter Sunday Offerings</span>
+  <span class="currency-tag">{{ monthAndYear }} &bull; FCFA</span>
+</div>
+
+<div class="vertical-sundays">
+  @for (sunday of sundays(); track sunday.dateKey) {
+    <div class="sunday-row">
+      <div class="sunday-meta">
+        <span class="sunday-name">Sunday {{ sunday.position }}</span>
+        <span class="sunday-date">{{ sunday.label }}</span>
+      </div>
+
+      <ion-input
+        aria-label="Offering amount"
+        class="amount-box"
+        type="number"
+        inputmode="decimal"
+        fill="outline"
+        placeholder="0"
+        [ngModel]="sunday.amount || null"
+        (ngModelChange)="onAmountChange(sunday.dateKey, $event)"
+      />
+    </div>
+  }
+</div>
+<ion-button
+  expand="block"
+  class="calc-btn"
+  [disabled]="totalOffering() <= 0"
+  (click)="calculatePercentages()"
+>
+  <ion-icon slot="start" name="calculator-outline" />
+  Calculate Percentages
+</ion-button>
+
+
+
+<!-- Empty State vs. Donut Chart & 25 Frs Breakdown -->
+@if (!showResults()) {
+  <div class="empty-state">
+    <ion-icon name="pie-chart-outline" />
+    <p>Ready to Calculate 25 Frs Split</p>
+  </div>
+} @else {
+  <div class="results-panel">
+    <div class="donut-wrap">
+      <div class="donut-ring" [style.background]="donutGradient()">
+        <div class="donut-hole">
+          <span class="donut-sub">65% Remit</span>
+          <strong class="donut-main">{{ remitCashTotal() | number }} Frs</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <span>Recipient</span>
+      <span class="right">Exact</span>
+      <span class="right">Net Cash (25)</span>
+    </div>
+
+    <div class="split-list">
+      @for (row of breakdown(); track row.name) {
+        <div class="split-card">
+          <div class="recipient-cell">
+            <span class="dot" [style.background]="row.color"></span>
+            <span>{{ row.name }}</span>
+            <small>{{ row.percent }}%</small>
+          </div>
+          <span class="exact-cell">{{ row.exactAmount | number:'1.2-2' }} Frs</span>
+          <strong class="cash-cell">{{ row.netCash | number }} Frs</strong>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+
+
+ 

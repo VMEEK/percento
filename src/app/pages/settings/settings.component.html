@@ -1,0 +1,180 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="clean-toolbar">
+    <ion-title>Settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content class="ion-padding">
+  <!-- CARD 1: Calculation & Rounding Approach -->
+  <div class=" settingsService-card">
+    <h2 class="card-title">Calculation &amp; Rounding Approach</h2>
+    <p class="card-subtitle">
+      Choose which side absorbs the {{  settingsService.roundingStep() }} Frs coin rounding remainder
+    </p>
+
+    <!-- Option A: Favor Local Church (35%) -->
+    <div
+      class="option-box"
+      [class.selected]="favorLocalChurch35()"
+      (click)="onFavorLocalToggle(!favorLocalChurch35())"
+    >
+      <div class="option-top">
+         <div class="option-title-group">
+      <strong>Favor Local Church (35%)</strong>
+      <span class="rec-badge">Recommended</span>
+    </div>
+
+        <ion-toggle
+          [checked]="favorLocalChurch35()"
+          (click)="$event.stopPropagation()"
+          (ionChange)="onFavorLocalToggle($event.detail.checked)"
+        />
+      </div>
+      <p>
+        Rounds awkward National (30%), Area (20%), and District (15%) shares down to the
+        nearest 25 Frs and subtracts their sum from the total. All remaining coins stay with
+        Local Church (35%).
+      </p>
+    </div>
+
+    <!-- Option B: Favor Remittance (65% N, A & D) -->
+    <div
+      class="option-box"
+      [class.selected]="!favorLocalChurch35()"
+      (click)="onFavorRemittanceToggle(favorLocalChurch35())"
+    >
+      <div class="option-top">
+        <strong>Favor Remittance (65% N, A &amp; D)</strong>
+        <ion-toggle
+          [checked]="!favorLocalChurch35()"
+          (click)="$event.stopPropagation()"
+          (ionChange)="onFavorRemittanceToggle($event.detail.checked)"
+        />
+      </div>
+      <p>
+        Rounds awkward remittance shares up to the next 25 Frs and subtracts from the total
+        so all decimal remainders go to the combined 65% N/A/D remittance.
+      </p>
+    </div>
+  </div>
+
+  <div class="settingsService-card">
+  <h2 class="card-title">Calculation Month &amp; Year</h2>
+  <p class="card-subtitle">Select the current month or a past month to calculate</p>
+
+  <input
+    type="month"
+    class="month-picker"
+    [value]="settingsService.selectedMonth()"
+    (change)="settingsService.setSelectedMonth($any($event.target).value)"
+  />
+</div>
+
+
+  <!-- CARD 2: Main Church Weekly Meeting Days -->
+  <div class=" settingsService-card">
+    <h2 class="card-title">Main Church Weekly Meeting Days</h2>
+    <p class="card-subtitle">
+      Configure weekly meeting days for the Main Church
+    </p>
+
+    <div class="meetings-list">
+      @for (m of  settingsService.midweekMeetings(); track m.id) {
+        @if (editingId() === m.id) {
+          <!-- Inline Edit Row -->
+          <div class="edit-row">
+            @if (m.isCore) {
+              <!-- Core meetings: name is locked, only day is selectable -->
+              <span class="locked-name">{{ m.name }}</span>
+            } @else {
+              <!-- Custom activities: both name and day are editable -->
+              <ion-input
+                class="inline-input"
+                fill="outline"
+                [ngModel]="editName()"
+                (ngModelChange)="editName.set($event)"
+              />
+            }
+
+            <ion-select
+              class="inline-select"
+              interface="popover"
+              [ngModel]="editDay()"
+              (ngModelChange)="editDay.set($event)"
+            >
+              @for (day of dayOptions; track day.value) {
+                <ion-select-option [value]="day.value">{{ day.label }}</ion-select-option>
+              }
+            </ion-select>
+
+            <button type="button" class="icon-btn save" aria-label="Save" (click)="saveEdit(m.id)">
+              <ion-icon name="checkmark-outline" />
+            </button>
+          </div>
+        } @else {
+          <!-- Standard Meeting Row -->
+          <div class="meeting-row">
+            <div>
+              <div class="meeting-name">{{ m.name }}</div>
+              <div class="meeting-day">
+                {{ dayOptions[m.weekday]?.label }}
+                @if (!m.isCore) {
+                  <span>&bull; Auto-deletes end of month</span>
+                }
+              </div>
+            </div>
+
+            <div class="meeting-actions">
+              <button type="button" class="icon-btn" aria-label="Edit" (click)="startEdit(m)">
+                <ion-icon name="pencil-outline" />
+              </button>
+
+              @if (!m.isCore) {
+                <button
+                  type="button"
+                  class="icon-btn danger"
+                  aria-label="Delete"
+                  (click)=" settingsService.deleteMeeting(m.id)"
+                >
+                  <ion-icon name="trash-outline" />
+                </button>
+              }
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Bottom Add Weekly Meeting Form -->
+    <div class="add-row">
+  <ion-input
+    class="add-input"
+    placeholder="Meeting name (e.g. Choir)"
+    [value]="newMeetingName()"
+    (ionInput)="newMeetingName.set($any($event).detail.value ?? '')"
+  />
+
+  <ion-select
+    class="add-select"
+    interface="popover"
+    [value]="newMeetingDay()"
+    (ionChange)="newMeetingDay.set($event.detail.value)"
+  >
+    @for (day of dayOptions; track day.value) {
+      <ion-select-option [value]="day.value">{{ day.label }}</ion-select-option>
+    }
+  </ion-select>
+</div>
+
+<ion-button
+  expand="block"
+  class="add-btn"
+  [disabled]="!newMeetingName().trim()"
+  (click)="addWeeklyMeeting()"
+>
+  <ion-icon slot="start" name="add-outline" />
+  Add Weekly Meeting Day
+</ion-button>
+
+

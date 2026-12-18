@@ -1,0 +1,195 @@
+.clean-toolbar {
+  --background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.clean-toolbar ion-title {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #111827;
+}
+
+
+.history-toolbar {
+  --background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.filter-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.filter-pill {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #4b5563;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &.active {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+}
+
+.empty-history {
+  margin-top: 40px;
+  border: 1px dashed #d1d5db;
+  border-radius: 14px;
+  padding: 36px 16px;
+  text-align: center;
+  color: #374151;
+
+  ion-icon {
+    font-size: 2.5rem;
+    color: #9ca3af;
+  }
+
+  p {
+    margin: 10px 0 4px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: #6b7280;
+  }
+}
+
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.record-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.record-header-item {
+  --background: #ffffff;
+  --padding-start: 14px;
+  --padding-end: 12px;
+  --inner-padding-top: 10px;
+  --inner-padding-bottom: 10px;
+}
+
+.record-summary {
+  width: 100%;
+}
+
+.record-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ministry-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.record-date {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.record-total {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-sub {
+  font-size: 0.78rem;
+  color: #4b5563;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-details {
+  border-top: 1px solid #f3f4f6;
+  background: #f9fafb;
+  padding: 12px 14px 6px;
+}
+
+.detail-table-head {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b7280;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 4px;
+
+  .right {
+    text-align: right;
+  }
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.detail-exact {
+  text-align: right;
+  color: #6b7280;
+}
+
+.detail-cash {
+  text-align: right;
+  color: #111827;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+

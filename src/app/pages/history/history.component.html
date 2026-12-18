@@ -1,0 +1,106 @@
+
+
+<ion-header class="ion-no-border">
+  <ion-toolbar class="clean-toolbar">
+    <ion-title>History</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+
+
+
+<ion-content class="ion-padding">
+  <!-- Dynamic Ministry Filter Pills -->
+  <div class="filter-strip">
+    <button
+      type="button"
+      class="filter-pill"
+      [class.active]="selectedFilter() === 'all'"
+      (click)="selectedFilter.set('all')"
+    >
+      All ({{ historyService.records().length }})
+    </button>
+
+    @for (m of ministries; track m.id) {
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="selectedFilter() === m.id"
+        (click)="selectedFilter.set(m.id)"
+      >
+        {{ m.name }}
+      </button>
+    }
+  </div>
+
+  <!-- Empty State vs. Saved Accordion List -->
+  @if (filteredRecords().length === 0) {
+    <div class="empty-history">
+      <ion-icon name="time-outline" />
+      <p>No saved calculations yet</p>
+      <span>Calculated offerings you save will appear here.</span>
+    </div>
+  } @else {
+    <ion-accordion-group class="records-list">
+      @for (rec of filteredRecords(); track rec.id) {
+        <ion-accordion [value]="rec.id" class="record-card">
+          <ion-item slot="header" lines="none" class="record-header-item">
+            <div class="record-summary">
+              <div class="record-badges">
+                <span class="ministry-tag">{{ rec.ministryName }}</span>
+                <span class="record-date">{{ rec.savedAt | date:'mediumDate' }}</span>
+              </div>
+              <div class="record-total">{{ rec.totalAmount | number }} Frs</div>
+              <div class="record-sub">
+                Remit: <strong>{{ rec.remitCashTotal | number }}</strong> &bull;
+                Local: <strong>{{ rec.localCashTotal | number }}</strong>
+              </div>
+            </div>
+          </ion-item>
+
+          <div slot="content" class="record-details">
+            <div class="detail-table-head">
+              <span>Recipient</span>
+              <span class="right">Exact</span>
+              <span class="right">Cash</span>
+            </div>
+
+            @for (row of rec.breakdown; track row.name) {
+              <div class="detail-row">
+                <span class="detail-name">
+                  <span class="dot" [style.background]="row.color"></span>
+                  {{ row.name }} ({{ row.percent }}%)
+                </span>
+                <span class="detail-exact">{{ row.exactAmount | number:'1.2-2' }}</span>
+                <strong class="detail-cash">{{ row.netCash | number }} Frs</strong>
+              </div>
+            }
+
+            <div class="card-footer">
+               <ion-button
+    fill="clear"
+    color="primary"
+    size="small"
+    (click)="shareRecord(rec)"
+  >
+    <ion-icon slot="start" name="share-social-outline" />
+    Share
+  </ion-button>
+              <ion-button
+                fill="clear"
+                color="danger"
+                size="small"
+                (click)="historyService.deleteRecord(rec.id)"
+              >
+                <ion-icon slot="start" name="trash-outline" />
+                Delete Record
+              </ion-button>
+            </div>
+          </div>
+        </ion-accordion>
+      }
+    </ion-accordion-group>
+  }
+</ion-content>
+
+

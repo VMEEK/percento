@@ -1,0 +1,26 @@
+/* You can add global styles to this file, and also import other style files */
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/padding.css";
+
+
+ion-toast {
+  --background: #eff6ff;
+  --color: #1d4ed8;
+  --border-color: #bfdbfe;
+  --border-width: 1px;
+  --border-style: solid;
+  --border-radius: 12px;
+  --box-shadow: 0 8px 20px rgba(29, 78, 216, 0.12);
+  font-weight: 600;
+  z-index: 99999 !important;
+}
+
+ion-toast.ion-color-warning {
+  --background: #fffbeb;
+  --color: #b45309;
+  --border-color: #fde68a;
+}
