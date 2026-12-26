@@ -1,26 +1,11 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import {
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonList,
-  IonListHeader,
-  IonSelect,
-  IonSelectOption,
-  IonTitle,
-  IonToggle,
-  IonToolbar,
-  IonLabel,
-  IonIcon,
-  IonButton,
-  IonInput
-} from "@ionic/angular";
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { IonContent, IonHeader, IonTitle, IonToggle, IonToolbar, IonIcon, IonButton, IonModal, IonDatetime, IonButtons } from "@ionic/angular";
 import { SettingsService } from '../../services/settings.service';
 import { WeekdayNumber, WEEKDAY } from '../../utils/offerings.utils';
 import { FormsModule } from '@angular/forms';
-import { MidweekMeeting } from '../../interfaces/midweek-meeting';
 import { addIcons } from 'ionicons';
 import { addOutline, checkmarkOutline, pencilOutline, trashOutline } from 'ionicons/icons';
+import {  LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-settings',
@@ -28,28 +13,24 @@ import { addOutline, checkmarkOutline, pencilOutline, trashOutline } from 'ionic
   styleUrls: ['./settings.component.scss'],
   imports: [
     IonToggle,
-  FormsModule,
+    FormsModule,
     IonHeader,
     IonToolbar,
     IonTitle,
     IonContent,
-    IonList,
-    IonListHeader,
-    IonItem,
-    IonSelect,
-    IonSelectOption,
-  IonLabel,
-   IonButton,
-IonIcon,
-IonInput
+    IonButton,
+    IonIcon,
+    IonModal,
+    IonDatetime,
+    IonButtons
 ],
 })
 export class SettingsComponent implements OnInit {
 
   settingsService = inject(SettingsService);
+   langService = inject(LanguageService);
   favorLocalChurch35 = this.settingsService.favorLocalChurch35;
-  bibleStudyDay = this.settingsService.bibleStudyDay;
-  prayerMeetingDay = this.settingsService.prayerMeetingDay;
+  pickerOpen = signal(false);
 
    readonly dayOptions = Object.entries(WEEKDAY).map(([label, value]) => ({
     label,
@@ -70,20 +51,23 @@ newMeetingDay = signal<WeekdayNumber>(WEEKDAY.Thursday);
 
   ngOnInit() {}
 
-   
+
+   monthOptions = computed(() => {
+    const locale = this.langService.lang() === 'fr' ? 'fr-FR' : 'en-US';
+    return Array.from({ length: 12 }, (_, idx) => {
+      const raw = new Date(2026, idx, 1).toLocaleString(locale, { month: 'long' });
+      const label = raw.charAt(0).toUpperCase() + raw.slice(1);
+      return { value: idx, label };
+    });
+  });
+
+  readonly yearOptions = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
 
   onModeToggle(checked: boolean) {
     this.settingsService.setFavorLocalChurch35(checked);
   }
 
-  onBibleStudyChange(day: WeekdayNumber) {
-    this.settingsService.setBibleStudyDay(day);
-  }
-
-  onPrayerMeetingChange(day: WeekdayNumber) {
-    this.settingsService.setPrayerMeetingDay(day);
-  }
-
+  
   onFavorLocalToggle(checked: boolean) {
   this.settingsService.setFavorLocalChurch35(checked);
 }
@@ -93,21 +77,27 @@ onFavorRemittanceToggle(checked: boolean) {
   this.settingsService.setFavorLocalChurch35(!checked);
 }
 
-  startEdit(meeting: MidweekMeeting) {
-  this.editingId.set(meeting.id);
-  this.editName.set(meeting.name);
-  this.editDay.set(meeting.weekday);
+
+
+  onPeriodPicked(isoValue: string | string[] | null | undefined) {
+  const raw = Array.isArray(isoValue) ? isoValue[0] : isoValue;
+  if (raw) {
+    this.settingsService.setSelectedMonth(raw.slice(0, 7));
+  }
 }
 
-// Runs when you tap the blue checkmark icon to confirm changes
-saveEdit(id: string) {
-  this.settingsService.updateMeeting(id, this.editName(), this.editDay());
-  this.editingId.set(null);
+
+async confirmAndClose(picker: IonDatetime, modal: IonModal) {
+  await picker.confirm();
+  const raw = Array.isArray(picker.value) ? picker.value[0] : picker.value;
+  if (raw) {
+    this.settingsService.setSelectedMonth(raw.slice(0, 7));
+  }
+  await modal.dismiss();
 }
 
-addWeeklyMeeting() {
-  this.settingsService.addMeeting(this.newMeetingName(), this.newMeetingDay());
-  this.newMeetingName.set(''); // Clears the text box after adding
-}
+
+
+ 
 }
 

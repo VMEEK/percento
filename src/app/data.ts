@@ -22,11 +22,16 @@ export const DEFAULT_CHILDREN_RULES: SplitRule[] = [
 ];
 
 export const DEFAULT_MAIN_CHURCH_RULES: SplitRule[] = [
-  { name: 'National (N)', percent: 30, color: '#2563eb', isLocal: false },
-  { name: 'Area (A)',     percent: 20, color: '#f59e0b', isLocal: false },
-  { name: 'District (D)', percent: 15, color: '#9333ea', isLocal: false },
-  { name: 'Local Church', percent: 35, color: '#10b981', isLocal: true },
+   { name: 'Central Funds', percent: 10, color: '#0284c7', isLocal: false }, // Sky Blue
+  { name: 'Area Funds',    percent: 10, color: '#e11d48', isLocal: false }, // Crimson Rose
+  { name: 'Missions',      percent: 2,  color: '#7c3aed', isLocal: false }, // Deep Violet
+  { name: 'Bible School',  percent: 1,  color: '#0891b2', isLocal: false }, // Cyan Teal
+  { name: 'Media',         percent: 1,  color: '#ea580c', isLocal: false }, // Burnt Orange
+  { name: 'Local Church',  percent: 76, color: '#059669', isLocal: true  }, // Emerald Green (Remaining 76%)
 ];
+
+
+
 
 export const MINISTRIES: Ministry[] = [
   {

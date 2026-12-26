@@ -1,4 +1,3 @@
-
 .sundays{
   display: flex;
   flex-direction: column;
@@ -29,22 +28,14 @@ ion-input {
   }
 
 
-.actions-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 24px;
-  }
+
+ 
   ion-button {
     min-height: 48px;
     margin: 0;
     --border-radius: 12px;
     font-weight: 600;
   }
-
- 
-
-
 
   .section-top {
   display: flex;
@@ -57,15 +48,6 @@ ion-input {
   font-size: 0.85rem;
   font-weight: 700;
   color: #1f2937;
-}
-
-.reset-link {
-  background: none;
-  border: none;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #4b5563;
-  cursor: pointer;
 }
 
 .currency-tag {
@@ -232,13 +214,17 @@ ion-input {
 
 .table-header {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  font-size: 0.75rem;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 10px;
+  font-size: 0.72rem;
   font-weight: 600;
   color: #6b7280;
-  padding: 0 12px 8px;
+  padding: 0 10px 8px;
 
-  .right { text-align: right; }
+  .right {
+    text-align: right;
+    white-space: nowrap;
+  }
 }
 
 .split-list {
@@ -249,13 +235,14 @@ ion-input {
 
 .split-card {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 10px;
   align-items: center;
   background: #f9fafb;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 12px;
-  font-size: 0.85rem;
+  padding: 10px;
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -263,12 +250,20 @@ ion-input {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-weight: 600;
   color: #111827;
+
+  span:not(.dot) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   small {
     color: #6b7280;
     font-weight: 500;
+    flex-shrink: 0;
   }
 }
 
@@ -282,21 +277,18 @@ ion-input {
 .exact-cell {
   text-align: right;
   color: #6b7280;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
 }
 
 .cash-cell {
   text-align: right;
   color: #111827;
+  font-size: 0.82rem;
+  white-space: nowrap;
 }
 
-.save-btn {
-  margin-top: 18px;
-  min-height: 48px;
-  font-weight: 600;
-  --background: #1d4ed8;
-  --border-radius: 12px;
-}
+
 
 
 .reset-btn {

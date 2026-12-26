@@ -8,28 +8,17 @@ import {
   WEEKDAY,
 } from '../../utils/offerings.utils';
 import {
-  IonContent,
-  IonHeader,
   IonInput,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonNote,
-  IonTitle,
-  IonToolbar,
   IonIcon,
   IonButton,
-  IonSelect,
-  IonSelectOption,
-  IonButtons,
-  ToastController,
 } from '@ionic/angular';
 import { SplitRule } from '../../interfaces/split-rule';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe , DatePipe } from '@angular/common';
 import { BaseMinistryCalculation } from '../basic-ministry-calculation';
 import { addIcons } from 'ionicons';
 import { pieChartOutline, bookmarkOutline, refreshOutline } from 'ionicons/icons';
 import { HistoryService } from '../../services/history.service';
+import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-children',
@@ -37,31 +26,26 @@ import { HistoryService } from '../../services/history.service';
   styleUrls: ['./children.component.scss'],
   imports: [
     FormsModule,
-    IonContent,
-    IonHeader,
     IonInput,
-    IonItem,
-    IonLabel,
-    IonList,
-    IonNote,
-    IonTitle,
-    IonToolbar,
     IonIcon,
     IonButton,
-    IonSelect,
-    IonSelectOption,
-    IonButtons,
     DecimalPipe,
+    DatePipe
   ],
 })
-export class ChildrenComponent extends BaseMinistryCalculation implements OnInit {
+export class ChildrenComponent extends BaseMinistryCalculation {
   private historyService = inject(HistoryService);
-  override monthAndYear = signal('');
   override rules = input.required<SplitRule[]>();
-  sundays = linkedSignal(() => {
-    const { year, month } = this.settingsService.selectedPeriod();
-    return getDaysOfMonth(WEEKDAY.Sunday, year, month);
-  });
+ sundays = linkedSignal(() => {
+  const [yStr, mStr] = this.settingsService.selectedMonth().split('-');
+  return getDaysOfMonth(WEEKDAY.Sunday, Number(yStr), Number(mStr) - 1);
+});
+
+
+
+
+   
+  langService = inject(LanguageService);
   
   activeMinistryId = signal('children');
   constructor() {
@@ -69,9 +53,6 @@ export class ChildrenComponent extends BaseMinistryCalculation implements OnInit
     addIcons({ pieChartOutline, bookmarkOutline, refreshOutline });
   }
 
-  ngOnInit() {
-    this.sundays.set(getDaysOfMonth(WEEKDAY.Sunday));
-  }
   override totalOffering = computed(() => sumEntries(this.sundays()));
 
   onAmountChange(dateKey: string, val: string | number | null | undefined) {

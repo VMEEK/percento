@@ -1,1 +1,137 @@
-<p>main-church works!</p>
+<!-- Monthly Summary + Reset -->
+<div class="section-top">
+  <span class="section-title">{{ langService.t().monthlySummary }}</span>
+  <ion-button fill="outline" size="small" color="medium" class="reset-ion-btn" (click)="resetAll()">
+    <ion-icon slot="start" name="refresh-outline" />
+    {{ langService.t().reset }}
+  </ion-button>
+</div>
+
+<!-- 3 Summary Cards -->
+<div class="summary-grid">
+  <div class="stat-card neutral">
+    <span class="stat-label">{{ langService.t().total }} ({{ langService.t().sunShort }} 1&ndash;{{ sundays().length }})</span>
+    <strong class="stat-value">{{ totalOffering() | number }} Frs</strong>
+  </div>
+
+  <div class="stat-card remit">
+    <span class="stat-label">{{ langService.t().remit }} {{ remitPercent() }}%</span>
+    <strong class="stat-value">
+      {{ showResults() ? (remitCashTotal() | number) + ' Frs' : '—' }}
+    </strong>
+  </div>
+
+  <div class="stat-card local">
+  <span class="stat-label">{{ langService.t().balance }} {{ 100 - remitPercent() }}%</span>
+  <strong class="stat-value">
+    {{ showResults() ? (localCashTotal() | number) + ' Frs' : '—' }}
+  </strong>
+</div>
+
+</div>
+
+
+<!-- Quick Subtotals Strip -->
+<div class="subtotals-bar">
+  <span>{{ langService.t().tithes }}: <strong>{{ tithesSubtotal() | number }} Frs</strong></span>
+  <span>{{ langService.t().offerings }}: <strong>{{ offeringsSubtotal() | number }} Frs</strong></span>
+</div>
+
+<!-- Sunday Cards (Each with Side-by-Side Tithes & Offerings Inputs) -->
+<div class="section-top">
+  <span class="section-title">{{ langService.t().enterSundayCollections }}</span>
+  <span class="currency-tag">{{ monthAndYear() }} </span>
+</div>
+
+<div class="sundays-list">
+  @for (sunday of sundays(); track sunday.dateKey) {
+    <div class="sunday-card">
+      <div class="card-header">
+        <span class="sunday-name">
+  {{ langService.t().sunday }} {{ sunday.position }} &bull; {{ sunday.dateKey | date:'MMM d':'':langService.dateLocale() }}
+</span>
+        <span class="row-total">{{ (sunday.tithe + sunday.offering) | number }} Frs</span>
+      </div>
+
+      <div class="dual-inputs">
+        <div class="input-col">
+          <label>{{ langService.t().tithes }}</label>
+          <ion-input
+            aria-label="Sunday tithe"
+            class="amount-box"
+            type="number"
+            inputmode="decimal"
+            fill="outline"
+            placeholder="0"
+            [value]="sunday.tithe || null"
+            (ionInput)="onAmountChange(sunday.dateKey, 'tithe', $any($event).detail.value)"
+          />
+        </div>
+
+        <div class="input-col">
+          <label>{{ langService.t().offerings }}</label>
+          <ion-input
+            aria-label="Sunday offering"
+            class="amount-box"
+            type="number"
+            inputmode="decimal"
+            fill="outline"
+            placeholder="0"
+            [value]="sunday.offering || null"
+            (ionInput)="onAmountChange(sunday.dateKey, 'offering', $any($event).detail.value)"
+          />
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Calculate Button -->
+<ion-button
+  expand="block"
+  class="calc-btn"
+  [disabled]="totalOffering() <= 0"
+  (click)="calculatePercentages()"
+>
+  <ion-icon slot="start" name="calculator-outline" />
+  {{ langService.t().calculatePercentages }}
+</ion-button>
+
+<!-- Empty State vs. Donut Chart & Split Breakdown -->
+@if (!showResults()) {
+  <div class="empty-state">
+    <ion-icon name="pie-chart-outline" />
+    <p>{{ langService.t().readyToCalculate }}</p>
+  </div>
+} @else {
+  <div class="results-panel">
+    <div class="donut-wrap">
+      <div class="donut-ring" [style.background]="donutGradient()">
+        <div class="donut-hole">
+          <span class="donut-sub">{{ remitPercent() }}% {{ langService.t().remit }}</span>
+          <strong class="donut-main">{{ remitCashTotal() | number }} Frs</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-header">
+      <span>{{ langService.t().recipient }}</span>
+      <span class="right">{{ langService.t().exact }}</span>
+      <span class="right">{{ langService.t().netCash25 }}</span>
+    </div>
+
+    <div class="split-list">
+  @for (row of breakdown(); track row.name) {
+    <div class="split-card">
+      <div class="recipient-cell">
+        <span class="dot" [style.background]="row.color"></span>
+        <span>{{ langService.recipientName(row.name) }}</span>
+        <small>{{ row.percent }}%</small>
+      </div>
+      <span class="exact-cell">{{ row.exactAmount | number:'1.2-2' }} Frs</span>
+      <strong class="cash-cell">{{ row.netCash | number }} Frs</strong>
+    </div>
+  }
+    </div>
+  </div>
+}

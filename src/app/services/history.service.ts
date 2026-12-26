@@ -1,101 +1,100 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { Preferences } from '@capacitor/preferences';
 import type { CalculationRecord } from '../interfaces/calculation-record';
-import { ToastController } from '@ionic/angular';
+import { LanguageService } from './language.service';
 
 const HISTORY_KEY = 'percento_history_v1';
 
 @Injectable({ providedIn: 'root' })
 export class HistoryService {
-  private toastController = inject(ToastController);
+  private langService = inject(LanguageService);
 
-  records = signal<CalculationRecord[]>(this.load());
-
-    // Toast state consumed by <ion-toast> in homepage.html
+  records = signal<CalculationRecord[]>([]);
   toastOpen = signal(false);
   toastMessage = signal('');
   toastColor = signal<'success' | 'warning'>('success');
 
-  saveAndNotify(entry: Omit<CalculationRecord, 'id' | 'savedAt'>): boolean {
-  const isDuplicate = this.records().some(rec => {
-    const sameHeader =
-      rec.ministryId === entry.ministryId &&
-      rec.monthAndYear === entry.monthAndYear &&
-      rec.totalAmount === entry.totalAmount;
-
-    if (!sameHeader) return false;
-
-    return (
-      rec.breakdown.length === entry.breakdown.length &&
-      rec.breakdown.every(
-        (row, idx) =>
-          row.name === entry.breakdown[idx]?.name &&
-          row.netCash === entry.breakdown[idx]?.netCash
-      )
-    );
-  });
-
-  if (isDuplicate) {
-    this.triggerToast('This calculation is already saved in History', 'warning');
-    return false;
-  }
-
-  this.addRecord(entry);
-  this.triggerToast(`${entry.ministryName} saved to History`, 'success');
-  return true;
-}
-
-
-triggerToast(message: string, color: 'success' | 'warning' = 'success') {
-  console.log('1. triggerToast started:', message);
-
-  this.toastOpen.set(false);
-  this.toastMessage.set(message);
-  this.toastColor.set(color);
-
-  setTimeout(() => {
-    this.toastOpen.set(true);
-    console.log('2. toastOpen is now:', this.toastOpen());
-    console.log('3. ion-toast element:', document.querySelector('ion-toast'));
-  }, 10);
-}
-
-  addRecord(entry: Omit<CalculationRecord, 'id' | 'savedAt'>) {
-    const newRecord: CalculationRecord = {
-      ...entry,
-      id: `${entry.ministryId}-${Date.now()}`,
-      savedAt: new Date().toISOString(),
-    };
-
-    this.records.update((list) => {
-      const updated = [newRecord, ...list]; // Newest first
-      this.save(updated);
-      return updated;
-    });
-  }
-
-  deleteRecord(id: string) {
-    this.records.update((list) => {
-      const updated = list.filter((r) => r.id !== id);
-      this.save(updated);
-      return updated;
-    });
-  }
-
-  clearAll() {
-    this.records.set([]);
-    localStorage.removeItem(HISTORY_KEY);
-  }
-
-  private load(): CalculationRecord[] {
+  async init() {
     try {
-      const raw = localStorage.getItem(HISTORY_KEY);
-      return raw ? (JSON.parse(raw) as CalculationRecord[]) : [];
+      const { value } = await Preferences.get({ key: HISTORY_KEY });
+      if (value) {
+        const parsed = JSON.parse(value);
+        if (Array.isArray(parsed)) {
+          this.records.set(parsed);
+        }
+      }
     } catch {
-      return [];
+      // Keep empty array
     }
   }
 
-  private save(list: CalculationRecord[]) {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+  saveAndNotify(entry: Omit<CalculationRecord, 'id' | 'savedAt'>): boolean {
+    const isDuplicate = this.records().some(rec => {
+      const sameHeader =
+        rec.ministryId === entry.ministryId &&
+        rec.monthAndYear === entry.monthAndYear &&
+        rec.totalAmount === entry.totalAmount;
+
+      if (!sameHeader || !Array.isArray(rec.breakdown)) return false;
+
+      return (
+        rec.breakdown.length === entry.breakdown.length &&
+        rec.breakdown.every(
+          (row, idx) =>
+            row.name === entry.breakdown[idx]?.name &&
+            row.netCash === entry.breakdown[idx]?.netCash
+        )
+      );
+    });
+
+    if (isDuplicate) {
+      this.triggerToast(this.langService.t().duplicateToast, 'warning');
+      return false;
+    }
+
+    this.addRecord(entry);
+
+    const translatedName =
+      entry.ministryId === 'children'
+        ? this.langService.t().childrenMinistry
+        : this.langService.t().mainChurch;
+
+    this.triggerToast(`${translatedName} ${this.langService.t().savedToast}`, 'success');
+    return true;
+  }
+
+  async addRecord(entry: Omit<CalculationRecord, 'id' | 'savedAt'>) {
+    const newRecord: CalculationRecord = {
+      ...entry,
+      id: Date.now().toString(),
+      savedAt: new Date().toISOString(),
+    };
+
+    const updated = [newRecord, ...this.records()];
+    this.records.set(updated);
+    await this.save(updated);
+  }
+
+  async deleteRecord(id: string) {
+    const updated = this.records().filter(r => r.id !== id);
+    this.records.set(updated);
+    await this.save(updated);
+  }
+
+  triggerToast(message: string, color: 'success' | 'warning' = 'success') {
+    this.toastOpen.set(false);
+    this.toastMessage.set(message);
+    this.toastColor.set(color);
+
+    setTimeout(() => {
+      this.toastOpen.set(true);
+    }, 10);
+  }
+
+  private async save(list: CalculationRecord[]) {
+    await Preferences.set({
+      key: HISTORY_KEY,
+      value: JSON.stringify(list),
+    });
   }
 }

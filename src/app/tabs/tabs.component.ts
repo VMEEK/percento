@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, inject, OnInit } from "@angular/core";
 import { IonLabel, IonIcon, IonTabs,  IonTabButton, IonTabBar} from "@ionic/angular";
 import { addIcons } from 'ionicons';
 import {
@@ -6,6 +6,7 @@ import {
   timeOutline,
   calculatorOutline
 } from 'ionicons/icons';
+import { LanguageService } from "../services/language.service";
 
 @Component({
   selector: "app-tabs",
@@ -14,6 +15,7 @@ import {
   imports: [IonLabel, IonIcon, IonTabs, IonTabButton,IonTabBar],
 })
 export class TabsComponent implements OnInit {
+  private langService =  inject(LanguageService);
   constructor() {
 
      addIcons({

@@ -106,7 +106,8 @@ export function calculateSplit(
 export function getDaysOfMonth(
   weekday: WeekdayNumber,
   year?: number,
-  month?: number
+  month?: number,
+  locale: string = 'en-US'
 ): DatedEntry[] {
   const now = new Date();
   const targetYear = year ?? now.getFullYear();
@@ -122,14 +123,13 @@ export function getDaysOfMonth(
   for (let day = 1 + offset; day <= daysInMonth; day += 7) {
     const date = new Date(targetYear, targetMonth, day);
     const dateKey = `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const label = date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
     entries.push({ position, dateKey, label, amount: 0 });
     position++;
   }
 
   return entries;
 }
-
 
 
 export function resetEntries(entries: DatedEntry[]): DatedEntry[] {

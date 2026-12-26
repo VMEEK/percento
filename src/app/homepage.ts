@@ -3,21 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { addIcons } from 'ionicons';
 import { ChildrenComponent } from './pages/children/children.component';
 import { MainChurchComponent } from './pages/main-church/main-church.component';
-import { DEFAULT_MAIN_CHURCH_RULES, MINISTRIES } from './data';
+import { MINISTRIES } from './data';
 import {
   IonContent,
   IonHeader,
-  IonInput,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonNote,
   IonTitle,
   IonToolbar,
   IonIcon,
   IonButton,
-  IonSelect,
-  IonSelectOption,
   IonButtons,
   IonToast,
   IonModal,
@@ -26,6 +19,7 @@ import { helpCircleOutline } from 'ionicons/icons';
 import { Ministry } from './interfaces/ministry';
 import { HistoryService } from './services/history.service';
 import { SettingsService } from './services/settings.service';
+import { LanguageService } from './services/language.service';
 
 @Component({
   selector: 'app-home',
@@ -36,15 +30,8 @@ import { SettingsService } from './services/settings.service';
     IonTitle,
     IonModal,
     IonContent,
-    IonList,
-    IonItem,
-    IonInput,
-    IonLabel,
-    IonNote,
     IonIcon,
     IonButton,
-    IonSelect,
-    IonSelectOption,
     IonButtons,
     IonToast,
     ChildrenComponent,
@@ -56,12 +43,10 @@ import { SettingsService } from './services/settings.service';
       <ion-toolbar class="app-toolbar">
         <div class="header-row">
           <div class="brand-group">
-            <div class="brand-badge">
-              <ion-icon name="calculator-outline" />
-            </div>
+             <img src="icon-only.png" alt="Percento" class="brand-logo" />
             <div>
               <div class="brand-title">Percento</div>
-              <div class="brand-sub">{{ settingsService.modeLabel() }}</div>
+              <div class="brand-sub">Mode: {{ settingsService.modeLabel() }}</div>
             </div>
           </div>
         </div>
@@ -76,17 +61,17 @@ import { SettingsService } from './services/settings.service';
 
     <ion-content class="ion-padding">
       <div class="ministry-strip">
-        @for (m of ministries; track m.id) {
-          <button
-            type="button"
-            class="ministry-pill"
-            [class.active]="activeMinistryId() === m.id"
-            (click)="activeMinistryId.set(m.id)"
-          >
-            {{ m.name }}
-          </button>
-        }
-      </div>
+  @for (m of ministries; track m.id) {
+    <button
+      type="button"
+      class="ministry-pill"
+      [class.active]="activeMinistryId() === m.id"
+      (click)="activeMinistryId.set(m.id)"
+    >
+      {{ m.id === 'children' ? langService.t().childrenMinistry : langService.t().mainChurch }}
+    </button>
+  }
+</div>
 
       @if (activeMinistryId() === 'children') {
         <app-children [rules]="activeMinistry().rules" [ministry]="activeMinistry()" />
@@ -109,71 +94,79 @@ import { SettingsService } from './services/settings.service';
   <ng-template>
     <ion-header class="ion-no-border">
       <ion-toolbar class="clean-toolbar">
-        <ion-title>How Percento Works</ion-title>
+        <ion-title>{{ langService.t().helpTitle }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button aria-label="Close" (click)="helpOpen.set(false)">
-            <ion-icon slot="icon-only" name="close-outline" />
+          <ion-button class="modal-ok-link" (click)="helpOpen.set(false)">
+            OK
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding help-body">
+     <div class="help-card">
+  <h3>{{ langService.t().helpSec1Title }}</h3>
+
+  <p><strong>{{ langService.t().childrenMinistry }}</strong></p>
+  <ul>
+    <li><strong>{{ langService.recipientName('National (N)') }}:</strong> 30%</li>
+    <li><strong>{{ langService.recipientName('Area (A)') }}:</strong> 20%</li>
+    <li><strong>{{ langService.recipientName('District (D)') }}:</strong> 15%</li>
+    <li><strong>{{ langService.t().localChurch }}:</strong> 35%</li>
+  </ul>
+
+  <p style="margin-top: 10px;"><strong>{{ langService.t().mainChurch }}</strong></p>
+<ul>
+  <li><strong>{{ langService.recipientName('Central Funds') }}:</strong> 10%</li>
+  <li><strong>{{ langService.recipientName('Area Funds') }}:</strong> 10%</li>
+  <li><strong>{{ langService.recipientName('Missions') }}:</strong> 2%</li>
+  <li><strong>{{ langService.recipientName('Bible School') }}:</strong> 1%</li>
+  <li><strong>{{ langService.recipientName('Media') }}:</strong> 1%</li>
+  <li><strong>{{ langService.t().localChurch }}:</strong> 76%</li>
+</ul>
+
+</div>
+
+
       <div class="help-card">
-        <h3>1. Standard Split Ratios</h3>
-        <p>Every total offering is divided into four shares:</p>
+        <h3>{{ langService.t().helpSec2Title }}</h3>
+        <p [innerHTML]="langService.t().helpSec2P1"></p>
+        <p [innerHTML]="langService.t().helpSec2P2"></p>
         <ul>
-          <li><strong>National (N):</strong> 30%</li>
-          <li><strong>Area (A):</strong> 20%</li>
-          <li><strong>District (D):</strong> 15%</li>
-          <li><strong>Local Church:</strong> 35%</li>
+          <li [innerHTML]="langService.t().helpSec2Li1"></li>
+          <li [innerHTML]="langService.t().helpSec2Li2"></li>
         </ul>
       </div>
 
       <div class="help-card">
-  <h3>2. Physical 25 Frs Cash Rounding</h3>
-  <p>
-    Because the smallest FCFA coin in circulation is <strong>25 Frs</strong> (alongside 50,
-    100, and 200 Frs coins), an exact figure like <code>2,065 Frs</code> cannot be paid out
-    physically since there is no 15 Frs coin—you can only hand over <code>2,050 Frs</code> or
-    <code>2,075 Frs</code>.
-  </p>
-  <p>
-    Amounts already ending in <code>00</code>, <code>25</code>, <code>50</code>, or
-    <code>75</code> (like <code>1,375 Frs</code>) are never changed. Awkward remainders follow
-    your active setting:
-  </p>
-  <ul>
-    <li>
-      <strong>Favor Local Church (Recommended):</strong> Rounds awkward remittance shares
-      <em>down</em> to the nearest 25 Frs (<code>2,065 &rarr; 2,050 Frs</code>) so the
-      leftover coins stay with Local Church.
-    </li>
-    <li>
-      <strong>Favor Remittance:</strong> Rounds awkward remittance shares <em>up</em> to
-      the next 25 Frs (<code>2,065 &rarr; 2,075 Frs</code>) and subtracts the difference
-      from Local Church's balance.
-    </li>
-  </ul>
+        <h3>{{ langService.t().helpSec3Title }}</h3>
+        <p [innerHTML]="langService.t().helpSec3P1"></p>
+      </div>
+
+      <ion-button expand="block" fill="outline" class="help-ok-btn" (click)="helpOpen.set(false)">
+        OK
+      </ion-button>
+
+      <div class="help-contact">
+  <a
+    class="help-contact-link"
+    href="'https://wa.me' + '237673316599?text=Hello%20Percento'"
+    target="_blank"
+    rel="noopener noreferrer">
+    {{ langService.t().contactDeveloper }}
+  </a>
 </div>
 
-      <div class="help-card">
-        <h3>3. Saving &amp; Past Months</h3>
-        <p>
-          Tapping <strong>Calculate Percentages</strong> automatically saves a snapshot to
-          the <strong>History</strong> tab. To calculate an earlier month, select it in
-          <strong>Settings.</strong> The app resets back to the current month whenever you
-          reopen it.
-        </p>
-      </div>
     </ion-content>
   </ng-template>
 </ion-modal>
+
   `,
 })
 export class HomePage implements OnInit {
   historyService = inject(HistoryService);
   settingsService = inject(SettingsService);
+  langService = inject(LanguageService);
   activeMinistryId = signal('children');
 
   readonly ministries: Ministry[] = MINISTRIES;

@@ -1,33 +1,18 @@
 <ion-tabs>
   <ion-tab-bar slot="bottom">
     <ion-tab-button tab="calculate">
-  <ion-icon name="calculator-outline" />
-  <ion-label>Calculate</ion-label>
-</ion-tab-button>
-
-
-    <!-- ion-tab-button tab="main-church">
-      <ion-icon aria-hidden="true">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 2v4" />
-      <path d="M10 4h4" />
-      <path d="M6 21V11l6-5 6 5v10" />
-      <path d="M3 21h18" />
-      <path d="M10 21v-5a2 2 0 0 1 4 0v5" />
-    </svg>
-  </ion-icon >
-      <ion-label>Main Church</ion-label>
-    </ion-tab-button -->
+      <ion-icon name="calculator-outline" />
+      <ion-label>{{ langService.t().tabCalculate }}</ion-label>
+    </ion-tab-button>
 
     <ion-tab-button tab="history">
       <ion-icon name="time-outline" />
-      <ion-label>History</ion-label>
+      <ion-label>{{ langService.t().tabHistory }}</ion-label>
     </ion-tab-button>
 
     <ion-tab-button tab="settings">
       <ion-icon name="settings-outline" />
-      <ion-label>Settings</ion-label>
+      <ion-label>{{ langService.t().tabSettings }}</ion-label>
     </ion-tab-button>
   </ion-tab-bar>
 </ion-tabs>

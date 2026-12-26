@@ -9,6 +9,7 @@ import { timeOutline,shareSocialOutline,  trashOutline, chevronDownOutline, chev
 import { HistoryService } from '../../services/history.service';
 import { CalculationRecord } from '../../interfaces/calculation-record';
 import { Share } from '@capacitor/share';
+import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-history',
@@ -25,42 +26,88 @@ export class HistoryComponent implements OnInit {
 
   expandedId = signal<string | null>(null);
 
+  dateLocale = computed(() => (this.langService.lang() === 'fr' ? 'fr-FR' : 'en-US'));
+
+
   filteredRecords = computed(() => {
     const filter = this.selectedFilter();
     const all = this.historyService.records();
     return filter === 'all' ? all : all.filter((r) => r.ministryId === filter);
   });
 
+   private langService = inject(LanguageService);
+
   constructor() {
     addIcons({ timeOutline, trashOutline, chevronDownOutline, chevronUpOutline,shareSocialOutline });
   }
   ngOnInit() {}
 
-  // toggleExpand(id: string) {
-  //   this.expandedId.update((current) => (current === id ? null : id));
-  // }
+  
+async shareRecord(rec: CalculationRecord) {
+  const t = this.langService.t();
+  const isFr = this.langService.lang() === 'fr';
+  const locale = this.dateLocale();
 
-  async shareRecord(rec: CalculationRecord) {
-    const lines = rec.breakdown.map(
-      row => `• ${row.name} (${row.percent}%): *${row.netCash.toLocaleString()} Frs* (Exact: ${row.exactAmount.toFixed(2)})`
-    );
+  const ministryLabel =
+    rec.ministryId === 'children' ? t.childrenMinistry : t.mainChurch;
 
-    const text = [
-      `*Percento — ${rec.ministryName}*`,
-      `Period: ${rec.monthAndYear}`,
-      `Total Collected: *${rec.totalAmount.toLocaleString()} Frs*`,
-      ``,
-      ...lines,
-      ``,
-      `Total Remittance (65%): *${rec.remitCashTotal.toLocaleString()} Frs*`,
-      `Local Church (35%): *${rec.localCashTotal.toLocaleString()} Frs*`,
-    ].join('\n');
+  // Format saved period using this.dateLocale()
+  const periodLabel = this.formatSavedPeriod(rec.monthAndYear, locale);
 
-   await Share.share({
-      title: `${rec.ministryName} (${rec.monthAndYear})`,
-      text,
-      dialogTitle: 'Share Offering Breakdown',
+  const lines = rec.breakdown.map(row => {
+    const recipient = this.langService.recipientName(row.name);
+    const cash = row.netCash.toLocaleString(locale);
+    const exact = row.exactAmount.toLocaleString(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     });
+    return `• ${recipient} (${row.percent}%): *${cash} Frs* (${t.netCash25}: ${exact})`;
+  });
 
+  const text = [
+    `*Percento — ${ministryLabel}*`,
+    `${isFr ? 'Période' : 'Period'}: ${periodLabel}`,
+    `${isFr ? 'Total Collecté' : 'Total Collected'}: *${rec.totalAmount.toLocaleString(locale)} Frs*`,
+    ``,
+    ...lines,
+    ``,
+    `${isFr ? 'Total à Verser' : 'Total Remittance'}: *${rec.remitCashTotal.toLocaleString(locale)} Frs*`,
+    `${t.localChurch}: *${rec.localCashTotal.toLocaleString(locale)} Frs*`,
+  ].join('\n');
+
+  await Share.share({
+    title: `${ministryLabel} (${periodLabel})`,
+    text,
+    dialogTitle: isFr ? 'Partager le calcul' : 'Share Offering Breakdown',
+  });
 }
+
+private formatSavedPeriod(raw: string, locale: string): string {
+  const frMonths: Record<string, number> = {
+    janvier: 0, février: 1, fevrier: 1, mars: 2, avril: 3, mai: 4, juin: 5,
+    juillet: 6, août: 7, aout: 7, septembre: 8, octobre: 9, novembre: 10,
+    décembre: 11, decembre: 11,
+  };
+
+  const [mPart, yPart] = raw.trim().toLowerCase().split(/\s+/);
+  const year = Number(yPart);
+
+  if (mPart && !Number.isNaN(year)) {
+    const monthIdx =
+      mPart in frMonths
+        ? frMonths[mPart]
+        : new Date(`${mPart} 1, ${year}`).getMonth();
+
+    if (!Number.isNaN(monthIdx)) {
+      const label = new Date(year, monthIdx, 1).toLocaleString(locale, {
+        month: 'long',
+        year: 'numeric',
+      });
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+  }
+
+  return raw;
+}
+
 }

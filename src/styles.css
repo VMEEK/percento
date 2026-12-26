@@ -24,3 +24,16 @@ ion-toast.ion-color-warning {
   --color: #b45309;
   --border-color: #fde68a;
 }
+
+ion-tab-button {
+  --ripple-color: transparent;
+}
+
+ion-tab-button::part(native) {
+  overflow: hidden;
+}
+
+ion-tab-button ion-ripple-effect {
+  display: none !important;
+}
+
