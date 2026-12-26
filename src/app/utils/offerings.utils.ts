@@ -1,5 +1,6 @@
 import { SplitRow } from "../interfaces/split-row";
 import { SplitRule } from "../interfaces/split-rule";
+import {DatedEntry} from "../interfaces/dated-entry";
 
 
 export const WEEKDAY = {
@@ -61,6 +62,7 @@ export function calculateSplit(
 
   return rows;
 }
+
 
 
 

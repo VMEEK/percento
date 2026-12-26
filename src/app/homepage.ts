@@ -20,6 +20,8 @@ import { Ministry } from './interfaces/ministry';
 import { HistoryService } from './services/history.service';
 import { SettingsService } from './services/settings.service';
 import { LanguageService } from './services/language.service';
+import { Capacitor } from '@capacitor/core';
+
 
 @Component({
   selector: 'app-home',
@@ -148,14 +150,11 @@ import { LanguageService } from './services/language.service';
       </ion-button>
 
       <div class="help-contact">
-  <a
-    class="help-contact-link"
-    href="https://wa.me/237673316599?text=Hello%20from%20Percento!"
-    target="_blank"
-    rel="noopener noreferrer">
+  <button type="button" class="help-contact-link" (click)="openWhatsApp()">
     {{ langService.t().contactDeveloper }}
-  </a>
+  </button>
 </div>
+
 
     </ion-content>
   </ng-template>
@@ -181,6 +180,17 @@ export class HomePage implements OnInit {
       helpCircleOutline,
     });
   }
+
+  openWhatsApp() {
+  const phone = '237673316599'; // Replace with your 12-digit Cameroon number
+  const text = encodeURIComponent('Hello from Percento!');
+   if (Capacitor.isNativePlatform()) {
+    window.location.href = `whatsapp://send?phone=${phone}&text=${text}`;
+  } else {
+    window.open(`https://wa.me{phone}?text=${text}`, '_blank', 'noopener,noreferrer');
+  }
+}
+
 
   ngOnInit() {}
 }

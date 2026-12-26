@@ -1,0 +1,59 @@
+
+ How to Push Future Updates via GitHub Releases (Keep Source Code Private!)
+
+1. Create a separate public GitHub repository named percento-releases (keep your actual source code repository private so nobody can see your Angular code).
+2. Whenever you want to push an update to everyone's phone:
+	• Change CURRENT_VERSION in update.service.ts to '1.0.1' (then '1.0.2', etc.).
+	• Run npm run build.
+	• Zip the contents of dist\percento\browser (select all files inside browser, right-click → Compress to ZIP file, and name it dist.zip—make sure index.html is at the root of dist.zip, not inside a subfolder).
+	• Create a version.json file on your Desktop:json
+{
+  "version": "1.0.1",
+  "url": "https://github.com"
+}
+Use code with caution.
+	• Go to percento-releases → Releases → Draft a new release, tag it v1.0.1, attach both dist.zip and version.json, and click Publish release.
+(Bonus tip: If GitHub links ever load slowly on MTN/Orange mobile data in Cameroon, you can drop dist.zip and version.json directly into your public/ folder and run firebase deploy --only hosting, pointing VERSION_URL to https://web.app—it works identically and uses Google's fast local edge servers!)
+
+
+
+Add a One-Command Release Script (package.json)
+
+Add a "release:ota" script inside package.json under "scripts" so Windows automatically builds your Angular app, packages dist.zip inside dist\percento\browser, writes version.json, and deploys to Firebase Hosting in one command:
+json
+"scripts": {
+  "ng": "ng",
+  "start": "ng serve",
+  "build": "ng build",
+  "release:ota": "npm run build && powershell -Command \"Compress-Archive -Path 'dist\\percento\\browser\\*' -DestinationPath 'dist\\percento\\browser\\dist.zip' -Force\" && firebase deploy --only hosting"
+}
+Use code with caution.
+And create public\version.json so Angular automatically copies it into dist\percento\browser\version.json on every build:
+json
+{
+  "version": "1.0.0",
+  "url": "https://web.app"
+}
+Use code with caution.
+
+Step 5: Build Your One-Time Base APK & Deploy
+
+1. Deploy the initial version.json + PWA to Firebase:cmd
+npm run release:ota
+Use code with caution.
+2. Build the one-time Android APK (which now contains UpdateService and @capgo/capacitor-updater):cmd
+npx cap sync android
+cd android
+.\gradlew assembleDebug
+cd ..
+copy /Y android\app\build\outputs\apk\debug\app-debug.apk "%USERPROFILE%\Desktop\Percento.apk"
+Use code with caution.
+
+How All Future Updates Will Work
+
+Whenever you change anything in the app later:
+1. Update CURRENT_VERSION in update.service.ts AND "version" in public\version.json to "1.0.1" (then "1.0.2", etc.).
+2. Run npm run release:ota.
+3. Both your iPhone PWA users and your Android APK users will automatically receive the update the next time they open Percento with mobile data on—no new APK needed!
+Start by running npm install @capgo/capacitor-updater && npx cap sync android and creating update.service.ts—let me know if any step hits an error!
+Try without personalization

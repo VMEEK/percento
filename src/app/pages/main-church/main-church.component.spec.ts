@@ -1,18 +1,21 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { MainChurchComponent } from './main-church.component';
+import { DEFAULT_MAIN_CHURCH_RULES } from "../../data";
 
 describe('MainChurchComponent', () => {
-  let component: MainChurchComponent;
-  let fixture: ComponentFixture<MainChurchComponent>;
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(MainChurchComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [MainChurchComponent],
+      providers: [provideIonicAngular()],
+    }).compileComponents();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(MainChurchComponent);
+    fixture.componentRef.setInput('rules', DEFAULT_MAIN_CHURCH_RULES);
+    fixture.detectChanges();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });
