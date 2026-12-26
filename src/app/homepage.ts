@@ -150,7 +150,7 @@ import { LanguageService } from './services/language.service';
       <div class="help-contact">
   <a
     class="help-contact-link"
-    href="'https://wa.me' + '237673316599?text=Hello%20Percento'"
+    href="https://wa.me/237673316599?text=Hello%20from%20Percento!"
     target="_blank"
     rel="noopener noreferrer">
     {{ langService.t().contactDeveloper }}
