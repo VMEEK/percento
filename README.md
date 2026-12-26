@@ -1,59 +1,112 @@
 # Percento
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+[![Live Demo](https://shields.io)](https://percento-fgm-2026.web.app)
 
-## Development server
+**Live App:** [https://percento-fgm-2026.web.app](https://percento-fgm-2026.web.app)
 
-To start a local development server, run:
+**Percento** is an offline-first mobile and progressive web application built with Angular, Ionic, and Capacitor to automate monthly church and Sunday School (Children's Ministry) offering percentage allocations, cash rounding, history tracking, and WhatsApp reporting.
 
-```bash
-ng serve
-```
+---
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Overview
 
-## Code scaffolding
+Calculating monthly offering percentages across multiple ministry levels and resolving awkward decimal or non-coin FCFA figures (e.g., `1,207 Frs` or `2,304.75 Frs`) manually is repetitive and prone to rounding inconsistencies. **Percento** automates the math in one click while working 100% offline.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Key Features
+- **Dual Ministry Calculators:**
+  - **Children's Ministry (Sunday School):** Dynamic Sunday entry rows for the selected month and year with instant percentage distribution.
+  - **Main Church:** Dedicated percentage breakdown for Pastors, Church Treasurers, and local church finance teams.
+- **Smart FCFA Cash Rounding:** Rounds awkward fractional amounts cleanly to practical cash denominations (`25 Frs` steps) with configurable rounding modes.
+- **Bilingual Support (English & Français):** Instant switching between English and French across all screens, dates, recipient labels, number formats, and shared reports.
+- **Persistent Monthly History:** Saves calculations locally on the device (`@capacitor/preferences`) with filtering, expandable breakdowns, and one-tap **WhatsApp** report sharing (`@capacitor/share`).
+- **Offline-Ready & Cross-Platform:**
+  - **Android App:** Native Capacitor Android build (`Percento.apk`) with Over-the-Air (OTA) live updates (`@capgo/capacitor-updater`).
+  - **iOS & Web PWA:** Installable Progressive Web App (`@angular/pwa`) hosted on Firebase Hosting with full offline Service Worker caching.
 
-```bash
-ng generate component component-name
-```
+---
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Tech Stack
 
-```bash
-ng generate --help
-```
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Angular (Standalone Components & Signals) |
+| **UI Toolkit** | Ionic Framework (`@ionic/angular`) |
+| **Native Runtime** | Capacitor (Android) |
+| **Offline & PWA** | Angular Service Worker (`@angular/pwa`), Firebase Hosting |
+| **OTA Updates** | `@capgo/capacitor-updater` (Self-hosted via Firebase) |
+| **Storage & Native APIs** | `@capacitor/preferences`, `@capacitor/share`, `@capacitor/splash-screen` |
 
-## Building
+---
 
-To build the project run:
+## Project Structure
 
-```bash
-ng build
-```
+    percento/
+    ├── android/                  # Native Android Capacitor project
+    ├── assets/                   # Source app icon & splash screen assets
+    ├── public/                   # PWA manifest, icons, and OTA version.json
+    ├── src/
+    │   ├── app/
+    │   │   ├── interfaces/       # TypeScript interfaces and data models
+    │   │   ├── pages/            # Feature views (Children's Ministry, Main Church, History, Settings)
+    │   │   ├── services/         # Language, Settings, History, and OTA Update services
+    │   │   ├── tabs/             # Bottom tab bar navigation shell and routes
+    │   │   └── utils/            # Percentage calculation, rounding, and date helpers
+    │   ├── index.html            # PWA & iOS Safari meta tags
+    │   └── styles.css            # Global styles and Ionic overrides
+    ├── angular.json              # Build, PWA service worker, and production config
+    └── capacitor.config.ts       # Capacitor app ID, plugins, and splash settings
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+---
 
-## Running unit tests
+## Getting Started
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### Prerequisites
+- **Node.js** (v18+ recommended) & **npm**
+- **Java JDK 21** & **Android SDK / Platform Tools** (for building the Android APK)
+- **Firebase CLI** (`npm install -g firebase-tools`) for PWA and OTA hosting
 
-```bash
-ng test
-```
+### Installation
 
-## Running end-to-end tests
+    git clone https://github.com/VMEEK/percento.git
+    cd percento
+    npm install
 
-For end-to-end (e2e) testing, run:
+### Run Locally in Browser
 
-```bash
-ng e2e
-```
+    npm start
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Open `http://localhost:4200` in your browser.
 
-## Additional Resources
+---
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Building & Deployment
+
+### 1. Build Production Web Bundle
+
+    npm run build
+
+Outputs the production bundle (with `sourceMap: false` and `ngsw-worker.js`) to `dist/percento/browser`.
+
+### 2. Build Android APK
+
+    npm run build
+    npx cap sync android
+    cd android
+    ./gradlew assembleDebug
+
+The compiled APK is generated at:
+
+    android/app/build/outputs/apk/debug/app-debug.apk
+
+### 3. Deploy PWA & Publish OTA Live Updates
+To update both the **iOS/Web PWA** and push an **Over-the-Air update** to existing Android APK users:
+1. Bump `CURRENT_VERSION` in `src/app/services/update.service.ts` and `"version"` in `public/version.json`.
+2. Run the release script:
+
+    npm run release:ota
+
+---
+
+## Author
+
+**Mr Venadelle Awanka** — *Software Engineer*
